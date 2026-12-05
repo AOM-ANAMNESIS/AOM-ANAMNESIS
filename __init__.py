@@ -3,6 +3,7 @@ from comfy_api.latest import ComfyExtension
 from .nodes import KukkaiH3VoiceTones
 
 WEB_DIRECTORY = "./js"
+__version__ = "0.2.0"
 
 
 class KukkaiH3VoiceExtension(ComfyExtension):

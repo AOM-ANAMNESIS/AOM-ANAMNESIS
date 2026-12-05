@@ -1,4 +1,4 @@
-# AOM ANAMNESIS
+# ANAMNESIS VOICE
 
 Thai-first MiniMax H3 voice-delivery prompt controls for ComfyUI.
 
@@ -6,16 +6,30 @@ Thai-first MiniMax H3 voice-delivery prompt controls for ComfyUI.
 
 **This is a prompt-conditioning helper, not a standalone speech synthesizer.** It does not generate audio, load voice models, modify audio files, or replace a MiniMax H3 generation workflow.
 
+**Version 0.2.0** — voice character, pitch, texture, pace and accent controls added for each speaker.
+
 ## Features
 
 - Independent enable/disable controls for Audio 1, Audio 2, and Audio 3.
 - Speaker labels and explicit `<Audio N>` reference mapping.
 - Eight delivery presets plus custom directions.
+- Per-speaker vocal character, relative pitch, texture, speaking pace and accent.
+- New controls are optional and default to the reference voice; the original 15 widgets keep their saved order.
+- Warns when different speakers share the same audio reference.
+- Ref2VA-inspired direction formatting; **Gemma4 is not installed or run**.
 - Inserts directions inside `detailed_description:` without adding them to spoken dialogue.
 - Replaces its previous directions rather than duplicating them on repeated processing.
 - Warns about missing reference mentions, duplicate speakers, and incomplete controls.
 - Resizable panel using the **⤡** handle; responsive columns and a **ย่อโหนด** collapse button.
 - Preserves the internal node ID `Kukkai_H3VoiceTones` for existing workflows.
+
+## Full workflow dependencies
+
+**Installing this voice node alone does not install everything used by the Seed Hunter + Kandinsky workflow.** See [WORKFLOW_DEPENDENCIES.md](WORKFLOW_DEPENDENCIES.md) for the audited node packs and model requirements.
+
+The local `AOM_FinalVideo` and `AOM_LoadGeneratedVideo` helpers are included separately in [extras/AOM-Video-Bridge](extras/AOM-Video-Bridge). Copy that folder into `ComfyUI/custom_nodes` only when using the shared video workflow.
+
+No personal workflow, reference images, voice recordings or model weights are included.
 
 ## Requirements
 
@@ -30,10 +44,10 @@ The original node and panel were exercised locally with ComfyUI 0.47.1 and front
 From your ComfyUI `custom_nodes` directory:
 
 ```sh
-git clone https://github.com/thewalkerprojectm/AOM-ANAMNESIS.git
+git clone https://github.com/AOM-ANAMNESIS/AOM-ANAMNESIS.git
 ```
 
-Restart ComfyUI, then refresh the browser. Search for **AOM ANAMNESIS — H3 Voice Tones** under **AOM ANAMNESIS/H3**.
+Restart ComfyUI, then refresh the browser. Search for **ANAMNESIS VOICE — H3 Voice Tones** under **ANAMNESIS VOICE/H3**.
 
 If you installed the earlier `ComfyUI-Kukkai-H3-VoiceTones` folder, move that old folder out of `custom_nodes` before installing this pack. Both register the same compatibility ID and should not be loaded together. Keep a backup of the old folder and your workflow.
 
@@ -44,7 +58,7 @@ Connect:
 ```text
 H3 prompt editor (STRING)
           ↓
-AOM ANAMNESIS — H3 Voice Tones
+ANAMNESIS VOICE — H3 Voice Tones
           ↓ Prompt รวมโทน (STRING)
 MiniMax H3 generation node's prompt input
 ```
@@ -53,8 +67,9 @@ MiniMax H3 generation node's prompt input
 2. Enable only the audio slots actually used in your scene.
 3. Enter each speaker's label exactly as it appears in your prompt, for example `(S1)` or `<Subject 1>`.
 4. Choose a preset, or select **กำหนดเอง** and enter delivery directions without the dialogue itself.
-5. Confirm each `<Audio N>` number matches the order received by the generation model.
-6. Use **Prompt รวมโทน** as the downstream prompt. **คำกำกับโทนเท่านั้น** contains only the inserted directions for inspection.
+5. Open **ลักษณะเสียงให้ต่างกัน** to optionally set vocal character, relative pitch, texture, pace and accent. Leave these at their defaults to retain the reference delivery. These are prompt directions, not guaranteed voice transformations.
+6. Confirm each `<Audio N>` number matches the order received by the generation model.
+7. Use **Prompt รวมโทน** as the downstream prompt. **คำกำกับโทนเท่านั้น** contains only the inserted directions for inspection.
 
 An input without `detailed_description:` is returned without inserted directions, and the node reports why. The directions-only output is still available for inspection or manual routing.
 
@@ -120,6 +135,6 @@ node --test tests/tone_ui.test.mjs
 
 ## Compatibility
 
-The repository and display name are **AOM ANAMNESIS**. The Python class and serialized ID remain `KukkaiH3VoiceTones` / `Kukkai_H3VoiceTones` so previously saved workflows can resolve the node. A workflow with a custom node title may continue showing that title.
+The repository and display name are **ANAMNESIS VOICE**. The Python class and serialized ID remain `KukkaiH3VoiceTones` / `Kukkai_H3VoiceTones` so previously saved workflows can resolve the node. A workflow with a custom node title may continue showing that title.
 
 This is an independent community extension, not an official MiniMax or ComfyUI release.

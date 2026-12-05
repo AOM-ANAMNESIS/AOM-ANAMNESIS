@@ -1,5 +1,11 @@
 # ANAMNESIS VOICE
 
+## Credits and original work
+
+The full video workflow is adapted from **MiniMax H3 Seed Hunter v3 by foxydits / FoxFurEssence Films**. Credit for the original workflow and third-party nodes remains with their creators. ANAMNESIS adds voice-direction controls and customized video routing.
+
+See [CREDITS.md](CREDITS.md) for the original workflow links, Wuli-art prompt-guidance inspiration, MiniMax/ComfyUI foundations and community node authors. Gemma4 is acknowledged as a reference; its model is not included or run by this node.
+
 Thai-first MiniMax H3 voice-delivery prompt controls for ComfyUI.
 
 โหนดกำกับโทนเสียง MiniMax H3 สำหรับ ComfyUI เลือกน้ำเสียงแยกได้ 3 ช่อง พร้อมพรีเซ็ตภาษาไทยและข้อความกำกับเอง

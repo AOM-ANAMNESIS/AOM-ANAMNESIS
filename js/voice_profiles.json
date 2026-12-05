@@ -1,0 +1,21 @@
+{
+  "pitch": {
+    "ตามเสียงอ้างอิง": "",
+    "ต่ำลงเล็กน้อย": "Use a slightly lower conversational pitch relative to this speaker's reference, without changing their vocal identity.",
+    "สูงขึ้นเล็กน้อย": "Use a slightly higher conversational pitch relative to this speaker's reference, without changing their vocal identity.",
+    "ขึ้นลงอย่างเป็นธรรมชาติ": "Use varied natural conversational intonation, without exaggerated pitch jumps."
+  },
+  "texture": {
+    "ตามเสียงอ้างอิง": "",
+    "ใสกระจ่าง": "Clear, bright vocal resonance with crisp, unforced articulation.",
+    "นุ่มละมุน": "Soft, smooth vocal texture with relaxed resonance, not a whisper.",
+    "ทุ้มกังวาน": "Warm, rounded vocal resonance, without an artificial bass effect.",
+    "แหบเล็กน้อย": "A subtle husky edge, without strain or an exaggerated rasp."
+  },
+  "pace": {
+    "ตามเสียงอ้างอิง": "",
+    "ธรรมชาติ": "Natural conversational pace and phrase boundaries.",
+    "ช้ากระชับ": "A slightly slower conversational pace with short natural pauses, without stretching syllables.",
+    "เร็วกระชับ": "A brisk conversational pace with clear words and natural short pauses, without rushing or omitting words."
+  }
+}

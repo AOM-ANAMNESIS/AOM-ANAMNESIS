@@ -1,7 +1,8 @@
 import { app } from "../../scripts/app.js";
-import { needsCustom, previewChannels } from "./tone_ui.mjs";
+import { needsCustom, previewChannels, profileText } from "./tone_ui.mjs";
 
 const presets = await (await fetch(new URL("./presets.json", import.meta.url))).json();
+const profiles = await (await fetch(new URL("./voice_profiles.json", import.meta.url))).json();
 const panels = new WeakMap();
 
 function element(tag, text, parent) {
@@ -57,7 +58,7 @@ function setupPanel(node) {
     grip.type = "button";
     grip.className = "resize-grip";
     grip.title = "ลากเพื่อย่อหรือขยายโหนด";
-    grip.setAttribute("aria-label", "ลากปรับขนาด H3 Voice Tones");
+    grip.setAttribute("aria-label", "ลากปรับขนาด ANAMNESIS VOICE");
     grip.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -109,6 +110,27 @@ function setupPanel(node) {
         const custom = element("textarea", null, customBox);
         custom.setAttribute("aria-label", `Audio ${slot} พิมพ์โทนเอง`);
         custom.placeholder = "เช่น หยอกคนสนิท พูดกระชับ ไม่ลากเสียง";
+        const profileBox = element("details", null, card);
+        element("summary", "ลักษณะเสียงให้ต่างกัน", profileBox);
+        element("label", "ลักษณะเสียงประจำผู้พูด (ไม่ใช่บทพูด)", profileBox);
+        const character = element("textarea", null, profileBox);
+        character.placeholder = "เช่น เสียงนุ่ม กังวานเล็กน้อย ออกเสียงชัด";
+        character.setAttribute("aria-label", `Audio ${slot} ลักษณะเสียง`);
+        const profileFields = { character };
+        for (const [key, label] of [["pitch", "ระดับเสียง"], ["texture", "เนื้อเสียง"], ["pace", "จังหวะพูด"]]) {
+            element("label", label, profileBox);
+            const select = element("select", null, profileBox);
+            select.setAttribute("aria-label", `Audio ${slot} ${label}`);
+            for (const name of Object.keys(profiles[key])) {
+                const option = element("option", name, select); option.value = name;
+            }
+            profileFields[key] = select;
+        }
+        element("label", "สำเนียง / การออกเสียง", profileBox);
+        const accent = element("input", null, profileBox); accent.type = "text";
+        accent.placeholder = "เว้นว่างเพื่อใช้เสียงอ้างอิง เช่น ไทยกลางชัดเจน";
+        accent.setAttribute("aria-label", `Audio ${slot} สำเนียง`);
+        profileFields.accent = accent;
         const preview = element("div", null, card); preview.className = "tone-preview";
         preview.setAttribute("aria-label", `Audio ${slot} คำกำกับที่ใช้`);
         const details = element("details", null, card);
@@ -118,10 +140,11 @@ function setupPanel(node) {
         reference.min = 1; reference.max = 6;
         reference.setAttribute("aria-label", `Audio ${slot} หมายเลขอ้างอิง`);
         reference.title = "ปกติใช้ 1/2/3; ถ้ามีเสียงจากวิดีโอร่วมด้วยต้องตรวจเลขที่โมเดลได้รับ";
-        const fields = { enabled, speaker, preset, custom, reference };
+        const fields = { enabled, speaker, preset, custom, reference, ...profileFields };
         for (const [suffix, input] of Object.entries(fields)) {
             const widget = get(`${prefix}_${suffix}`);
-            const event = input.tagName === "TEXTAREA" || suffix === "speaker" ? "input" : "change";
+            if (!widget) { input.disabled = true; continue; }
+            const event = input.tagName === "TEXTAREA" || input.type === "text" ? "input" : "change";
             input.addEventListener(event, () => {
                 widget.value = suffix === "enabled" ? input.checked : suffix === "reference" ? Number(input.value) : input.value;
                 widget.callback?.(widget.value);
@@ -150,21 +173,26 @@ function setupPanel(node) {
 function refresh(node) {
     const panel = panels.get(node);
     if (!panel) return;
-    const get = (name) => node.widgets.find((w) => w.name === name).value;
+    const get = (name) => node.widgets.find((w) => w.name === name)?.value;
     const channels = [];
     for (const c of panel.controls) {
         const enabled = get(`${c.prefix}_enabled`);
         const preset = get(`${c.prefix}_preset`);
         c.enabled.checked = enabled;
-        for (const suffix of ["speaker", "preset", "custom", "reference"]) c[suffix].value = get(`${c.prefix}_${suffix}`);
+        for (const suffix of ["speaker", "preset", "custom", "reference", "character", "pitch", "texture", "pace", "accent"]) {
+            c[suffix].value = get(`${c.prefix}_${suffix}`) ?? (["pitch", "texture", "pace"].includes(suffix) ? "ตามเสียงอ้างอิง" : "");
+        }
         c.customBox.style.display = needsCustom(enabled, preset) ? "" : "none";
         c.card.classList.toggle("off", !enabled);
         const tone = preset === "กำหนดเอง" ? c.custom.value.trim() : presets[preset];
-        c.preview.textContent = enabled ? (tone || "ยังไม่มีคำกำกับ") : "ปิด — ไม่เพิ่มคำกำกับโทน";
-        channels.push({ enabled, preset, custom: c.custom.value, speaker: c.speaker.value, reference: c.reference.value });
+        const channel = { enabled, preset, custom: c.custom.value, speaker: c.speaker.value, reference: c.reference.value };
+        for (const key of ["character", "pitch", "texture", "pace", "accent"]) channel[key] = c[key].value;
+        const profile = profileText(channel, profiles);
+        c.preview.textContent = enabled ? [tone || "ยังไม่มีคำกำกับ", profile].filter(Boolean).join("\n") : "ปิด — ไม่เพิ่มคำกำกับโทน";
+        channels.push(channel);
     }
-    panel.footer.textContent = "เปิดเฉพาะเสียงที่ใช้ • โทนในบทหลักควรตรงกับที่เลือก • ไม่เปลี่ยนอารมณ์ของไฟล์ Forced Audio";
-    panel.footer.title = previewChannels(channels, presets);
+    panel.footer.textContent = "เปิดเฉพาะเสียงที่ใช้ • เปิด ‘ลักษณะเสียงให้ต่างกัน’ เพื่อกำกับแต่ละคน • ไม่ใส่บทพูดในช่องลักษณะเสียง • ไม่เปลี่ยนไฟล์ Forced Audio";
+    panel.footer.title = previewChannels(channels, presets, profiles);
     node.setDirtyCanvas(true, true);
 }
 
